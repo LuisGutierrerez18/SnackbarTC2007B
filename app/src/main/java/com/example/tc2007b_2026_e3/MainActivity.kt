@@ -29,6 +29,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.tc2007b_2026_e3.ui.theme.TC2007B2026E3Theme
 
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -84,47 +89,101 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
     val myContext = LocalContext.current
     var showDialog by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "Main Menu",
-            style = MaterialTheme.typography.headlineLarge
-        )
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
-        Spacer(modifier = Modifier.height(32.dp))
-
-        Text(
-            text = "Hello $name!",
-            style = MaterialTheme.typography.bodyLarge
-        )
-
-        Spacer(modifier = Modifier.height(48.dp))
-
-        Button(
-            onClick = {
-                val intent = Intent(myContext, SecondActivity::class.java)
-                myContext.startActivity(intent)
-            },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(text = "Go to Second Activity")
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState)
         }
+    ) { innerPadding ->
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Button(
-            onClick = { showDialog = true },
-            modifier = Modifier.fillMaxWidth()
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(text = "Show Dialog")
+            Text(
+                text = "Main Menu",
+                style = MaterialTheme.typography.headlineLarge
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            Text(
+                text = "Hello $name!",
+                style = MaterialTheme.typography.bodyLarge
+            )
+
+            Spacer(modifier = Modifier.height(48.dp))
+
+            Button(
+                onClick = {
+                    val intent = Intent(myContext, SecondActivity::class.java)
+                    myContext.startActivity(intent)
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(text = "Go to Second Activity")
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Button(
+                onClick = { showDialog = true },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(text = "Show Dialog")
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Button(
+                onClick = {
+                    scope.launch {
+                        snackbarHostState.showSnackbar("This is a Snackbar!")
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(text = "Show Snackbar")
+            }
         }
     }
 
+    if (showDialog) {
+        AlertDialog(
+            onDismissRequest = { showDialog = false },
+            title = { Text(text = "This is a Dialog!") },
+            text = { Text(text = "Confirm or Dismiss?") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showDialog = false
+                        Toast.makeText(myContext, "Confirmed", Toast.LENGTH_SHORT).show()
+                    }
+                ) {
+                    Text(text = "Confirm")
+                }
+            },
+            dismissButton = {
+                Button(
+                    onClick = {
+                        showDialog = false
+                        Toast.makeText(myContext, "Dismissed", Toast.LENGTH_SHORT).show()
+                    }
+                ) {
+                    Text(text = "Dismiss")
+                }
+            }
+        )
+    }
+}
+/*
     @Composable
     fun onConfirm() {
         // TODO in case of confirmation
@@ -157,4 +216,4 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
 
     //TODO
     //Snackbar
-}
+}*/
